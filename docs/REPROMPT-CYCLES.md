@@ -623,3 +623,5 @@ Known blind spots to print in every report: bundle ids are not signature-checked
 - **Unverified macOS behaviour:** whether `stat` on `TCC.db` is denied without Full Disk Access (if so, `core.py:81` is a traceback on Python 3.13 and earlier), and whether `ps` emits raw invalid bytes. Both need a Mac.
 - **Anneal:** still blocked on the UnknownIssuer certificate; the vacuous `Spec.lean` must be replaced with the properties above before any proof means anything.
 - **Not done this session:** shared-memory brief and summary entry, and the skills-registry search, were refused with the other run commands.
+
+Carbon2 https://gemini.google.com/app/c9ac415372a7b192 Carbon5 https://gemini.google.com/app/3d356a2023220d89 Neon7 last https://gemini.google.com/app/67cf896180c0a7b7 Rust workspace two-signal Anneal blocked.
