@@ -196,3 +196,10 @@ def test_partially_read_location_makes_the_audit_incomplete(probe):
     report = _live_report(_full_coverage(**{probe: [{"target": "/u/T", "status": "partial"}]}))
     assert report["incomplete_count"] == 1
     assert report["verdict"]["exit_code"] == scoring.EXIT_INCOMPLETE
+
+
+@pytest.mark.parametrize("arguments", [["/opt/x", 123], "/opt/x"])
+def test_capture_marks_malformed_arguments_so_replay_reports_them(tmp_path, arguments):
+    _seed_agent(tmp_path, "com.x", arguments)
+    findings = core.audit_from_capture(_run_capture_python(tmp_path))["findings"]
+    assert [f["severity"] for f in findings] == ["medium"]

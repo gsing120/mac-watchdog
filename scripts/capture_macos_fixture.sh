@@ -255,6 +255,8 @@ for raw_dir in ["~/Library/LaunchAgents", "/Library/LaunchAgents", "/Library/Lau
                 "is_symlink": False,
                 "symlink_target": "",
                 "parse_error": False,
+                "malformed_fields": raw_args is not None
+                and not (isinstance(raw_args, list) and all(isinstance(a, str) for a in raw_args)),
                 "permission_denied": False,
             })
         except PermissionError:
