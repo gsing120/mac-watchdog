@@ -9,3 +9,4 @@ Owner directive (2026-12-25 01:58 EST): stop looping, finish the build from accu
 - 2026-12-25 02:20:37 EST — Re-running verification through scripts/verify_anneal.sh --write. Remote repo is PUBLIC; scanned pending files for secrets/personal data (none found).
 - 2026-12-25 02:27:12 EST — verify_anneal.sh --write passed (receipt committed, source hash matches). 139 tests also pass as unprivileged user on a clean copy. README, RECEIPTS.md, CYCLES-NEON.md note written. Next: final re-run, commit, push.
 - 2026-12-25 02:27:56 EST — BLOCKED (human gate): push rejected, token lacks 'workflow' scope for .github/workflows/ci.yml. Leaving that file local/untracked; pushing everything else.
+- 2026-12-25 02:28:38 EST — Pushed d32a90f to origin/main. Fresh clone: cargo 10 passed, self-check ok, pytest 139 passed. DONE; open items in RECEIPTS.md.
