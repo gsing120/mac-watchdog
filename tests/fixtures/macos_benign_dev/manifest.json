@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-25T00:00:00Z",
+  "macos_version": "15.2",
+  "arch": "arm64",
+  "euid": 501,
+  "redacted": true,
+  "coverage": {
+    "platform": {
+      "status": "ok",
+      "system": "Darwin",
+      "euid": 501,
+      "reason": ""
+    },
+    "lsof": {
+      "tool": "lsof",
+      "status": "ok",
+      "returncode": 0,
+      "reason": ""
+    },
+    "ps": {
+      "tool": "ps",
+      "status": "ok",
+      "returncode": 0,
+      "reason": ""
+    },
+    "launch_items": [
+      {
+        "target": "/Users/user-redacted/Library/LaunchAgents",
+        "status": "ok",
+        "count": 3,
+        "reason": ""
+      },
+      {
+        "target": "/Library/LaunchAgents",
+        "status": "ok",
+        "count": 1,
+        "reason": ""
+      },
+      {
+        "target": "/Library/LaunchDaemons",
+        "status": "ok",
+        "count": 1,
+        "reason": ""
+      }
+    ],
+    "tcc": [
+      {
+        "target": "/Users/user-redacted/Library/Application Support/com.apple.TCC/TCC.db",
+        "status": "ok",
+        "reason": ""
+      }
+    ],
+    "cron": {
+      "tool": "crontab",
+      "status": "ok",
+      "returncode": 0,
+      "reason": ""
+    }
+  },
+  "files": [
+    {
+      "path": "probes/crontab.txt",
+      "sha256": "20d55382c954f5d231b8bb2eaab6aadf5a2a679d0eb567117ff62b43ec568d7b",
+      "bytes": 89
+    },
+    {
+      "path": "probes/launch_items.json",
+      "sha256": "0c55b93230c39501e82d4bb18f1e121ee8e176dc42c850c0bcfd980472d9e6e3",
+      "bytes": 1484
+    },
+    {
+      "path": "probes/lsof_tcp.txt",
+      "sha256": "bec45d2d52d7bc56ae6d9b9fd38bcfa1e6c1ac3ca8e1e28ddae7606ed8b194ad",
+      "bytes": 317
+    },
+    {
+      "path": "probes/ps.txt",
+      "sha256": "fac5af507c925a08b6b70f529c13ca2043843861631f2f5a08ca89eb43845237",
+      "bytes": 148
+    },
+    {
+      "path": "probes/signatures.json",
+      "sha256": "461c14174a3d090b29d17ad5e53f62575fec30ee57b21b677c708c104be1c983",
+      "bytes": 280
+    },
+    {
+      "path": "probes/tcc_grants.json",
+      "sha256": "406c5416eb787571be524868b89e48462e7b6ce3daacc972353c6a915ff9f845",
+      "bytes": 521
+    }
+  ]
+}

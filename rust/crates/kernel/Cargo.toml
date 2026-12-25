@@ -1,0 +1,9 @@
+[package]
+name = "mac-watchdog-kernel"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Formally verified pointer-free scalar risk, two-signal policy, and coverage-honesty kernel for mac-watchdog"
+
+[lib]
+path = "src/lib.rs"

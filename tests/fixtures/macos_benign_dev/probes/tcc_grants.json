@@ -1,0 +1,18 @@
+[
+  {
+    "service": "Screen Recording",
+    "raw_service": "kTCCServiceScreenCapture",
+    "client": "us.zoom.xos",
+    "client_type": 0,
+    "apple_verified": false,
+    "db": "/Users/user-redacted/Library/Application Support/com.apple.TCC/TCC.db"
+  },
+  {
+    "service": "Full Disk Access",
+    "raw_service": "kTCCServiceSystemPolicyAllFiles",
+    "client": "com.apple.Terminal",
+    "client_type": 0,
+    "apple_verified": true,
+    "db": "/Users/user-redacted/Library/Application Support/com.apple.TCC/TCC.db"
+  }
+]

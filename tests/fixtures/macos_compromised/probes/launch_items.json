@@ -1,0 +1,34 @@
+[
+  {
+    "path": "/Users/user-redacted/Library/LaunchAgents/com.apple.syncd.plist",
+    "label": "com.apple.syncd",
+    "program": "/private/tmp/beacon",
+    "args": [
+      "/private/tmp/beacon"
+    ],
+    "working_directory": "",
+    "run_at_load": true,
+    "keep_alive": true,
+    "env_vars": {},
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "permission_denied": false,
+    "parse_error": false
+  },
+  {
+    "path": "/Users/user-redacted/Library/LaunchAgents/com.sneaky.dyld.plist",
+    "label": "com.sneaky.dyld",
+    "program": "/Applications/Sneaky.app/Contents/MacOS/implant",
+    "args": [
+      "/Applications/Sneaky.app/Contents/MacOS/implant"
+    ],
+    "working_directory": "",
+    "run_at_load": true,
+    "keep_alive": false,
+    "env_vars": {
+      "DYLD_INSERT_LIBRARIES": "/Users/user-redacted/.cache/hook.dylib"
+    },
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "permission_denied": false,
+    "parse_error": false
+  }
+]

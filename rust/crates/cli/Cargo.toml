@@ -1,0 +1,13 @@
+[package]
+name = "mac-watchdog-check"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+description = "Read-only CLI policy checker backed by the Anneal-verified mac-watchdog-kernel"
+
+[[bin]]
+name = "mac-watchdog-check"
+path = "src/main.rs"
+
+[dependencies]
+mac-watchdog-kernel = { path = "../kernel" }

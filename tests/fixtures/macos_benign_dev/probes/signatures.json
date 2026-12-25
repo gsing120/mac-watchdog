@@ -1,0 +1,12 @@
+{
+  "/Applications/Docker.app/Contents/MacOS/Docker": {
+    "status": "valid",
+    "team_id": "9BNSXJN65R",
+    "bad_signature": false
+  },
+  "/Applications/zoom.us.app/Contents/MacOS/zoom.us": {
+    "status": "valid",
+    "team_id": "BJ4HAAB9B3",
+    "bad_signature": false
+  }
+}

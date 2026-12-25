@@ -1,0 +1,49 @@
+[
+  {
+    "path": "/Users/user-redacted/Library/LaunchAgents/com.docker.helper.plist",
+    "label": "com.docker.helper",
+    "program": "/Applications/Docker.app/Contents/MacOS/Docker",
+    "args": [
+      "/Applications/Docker.app/Contents/MacOS/Docker"
+    ],
+    "working_directory": "",
+    "run_at_load": true,
+    "keep_alive": true,
+    "env_vars": {},
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "permission_denied": false,
+    "parse_error": false
+  },
+  {
+    "path": "/Users/user-redacted/Library/LaunchAgents/us.zoom.agent.plist",
+    "label": "us.zoom.agent",
+    "program": "/Applications/zoom.us.app/Contents/MacOS/zoom.us",
+    "args": [
+      "/Applications/zoom.us.app/Contents/MacOS/zoom.us"
+    ],
+    "working_directory": "",
+    "run_at_load": true,
+    "keep_alive": true,
+    "env_vars": {},
+    "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "permission_denied": false,
+    "parse_error": false
+  },
+  {
+    "path": "/Users/user-redacted/Library/LaunchAgents/com.dev.logrot.plist",
+    "label": "com.dev.logrot",
+    "program": "/bin/sh",
+    "args": [
+      "/bin/sh",
+      "-c",
+      "/opt/dev/rotate.sh > /tmp/rotate.log 2>&1"
+    ],
+    "working_directory": "",
+    "run_at_load": true,
+    "keep_alive": false,
+    "env_vars": {},
+    "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "permission_denied": false,
+    "parse_error": false
+  }
+]

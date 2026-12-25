@@ -1,0 +1,3 @@
+4201 /bin/bash
+4202 /private/tmp/beacon
+4203 /Applications/Sneaky.app/Contents/MacOS/implant

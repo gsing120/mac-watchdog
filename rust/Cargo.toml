@@ -1,7 +1,4 @@
-[package]
-name="mac-watchdog-kernel"
-version="0.1.0"
-edition="2021"
-license="MIT"
-[lib]
-path="src/lib.rs"
+[workspace]
+members = ["crates/kernel", "crates/cli"]
+default-members = ["crates/kernel", "crates/cli"]
+resolver = "2"

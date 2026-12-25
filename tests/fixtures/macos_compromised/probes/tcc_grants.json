@@ -1,0 +1,18 @@
+[
+  {
+    "service": "Input Monitoring",
+    "raw_service": "kTCCServiceListenEvent",
+    "client": "/private/tmp/beacon",
+    "client_type": 1,
+    "apple_verified": false,
+    "db": "/Users/user-redacted/Library/Application Support/com.apple.TCC/TCC.db"
+  },
+  {
+    "service": "Full Disk Access",
+    "raw_service": "kTCCServiceSystemPolicyAllFiles",
+    "client": "/Applications/Sneaky.app/Contents/MacOS/implant",
+    "client_type": 1,
+    "apple_verified": false,
+    "db": "/Users/user-redacted/Library/Application Support/com.apple.TCC/TCC.db"
+  }
+]

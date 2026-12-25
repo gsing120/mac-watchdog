@@ -1,0 +1,7 @@
+{
+  "/Applications/Sneaky.app/Contents/MacOS/implant": {
+    "status": "unsigned",
+    "team_id": "",
+    "bad_signature": true
+  }
+}
