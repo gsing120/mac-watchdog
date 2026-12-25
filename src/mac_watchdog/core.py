@@ -398,13 +398,14 @@ def run_status(
         return ProbeResult(tool_name, "error", reason=f"probe error: {exc}")
 
     rc = proc.returncode
-    if rc == 0 and len(proc.stdout or "") > MAX_PROBE_OUTPUT_BYTES:
+    empty_rc1 = allow_empty_rc1 and rc == 1 and not stderr.strip()
+    if (rc == 0 or empty_rc1) and len(proc.stdout or "") > MAX_PROBE_OUTPUT_BYTES:
         return ProbeResult(
             tool_name, "partial", stdout=stdout, stderr=stderr, returncode=rc, reason="output truncated"
         )
     if rc == 0:
         return ProbeResult(tool_name, "ok", stdout=stdout, stderr=stderr, returncode=rc)
-    if allow_empty_rc1 and rc == 1 and not stderr.strip():
+    if empty_rc1:
         return ProbeResult(
             tool_name,
             "ok",
@@ -898,6 +899,17 @@ def _list_plists(directory: Path) -> list[Path]:
     return [directory / name for name in names]
 
 
+def _kept_text_size(data: dict[str, Any]) -> int:
+    """Characters of argument and environment text that a report would hold."""
+    args = data.get("ProgramArguments")
+    env = data.get("EnvironmentVariables")
+    values = [
+        *(args if isinstance(args, list) else []),
+        *(env.values() if isinstance(env, dict) else []),
+    ]
+    return sum(len(v) for v in values if isinstance(v, str))
+
+
 def collect_launch_items(
     home: str | Path | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -990,6 +1002,10 @@ def collect_launch_items(
                 data = plistlib.loads(raw_bytes)
                 if not isinstance(data, dict):
                     raise ValueError("plist root is not a dictionary")
+                # A binary plist can reference one string many times, so a small
+                # file can expand to gigabytes of report.
+                if _kept_text_size(data) > MAX_PLIST_BYTES:
+                    raise ValueError("plist strings expand past the size cap")
             except Exception as exc:
                 dir_errors += 1
                 items.append(
@@ -2057,6 +2073,9 @@ def _comparison_scope(
         for target, status in statuses.items()
         if status not in readable
     }
+    # A location only one report looked at (`sudo -H` changes the home directory,
+    # for example) was never compared, however cleanly that report read it.
+    blind |= old_status.keys() ^ new_status.keys()
     # A partial TCC read (live WAL) can omit recent grants, so absence proves nothing.
     # Launch directories list every file, so their removals stay comparable.
     unprovable = (
@@ -2552,7 +2571,7 @@ def markdown(report: dict[str, Any]) -> str:
                 lines.append(f"- **REMOVED cron**: `{sanitize_markdown(str(item))}`")
         if diff.get("skipped_comparisons"):
             lines.append(
-                f"- Skipped comparisons (unreadable probe): `{sanitize_markdown(', '.join(diff['skipped_comparisons']))}`"
+                f"- Skipped comparisons (unreadable, or checked in only one report): `{sanitize_markdown(', '.join(diff['skipped_comparisons']))}`"
             )
         lines.append("")
 

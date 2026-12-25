@@ -16,7 +16,7 @@ PYTHONPATH=src python3 -m mac_watchdog.cli --json > baseline.json
 PYTHONPATH=src python3 -m mac_watchdog.cli --baseline baseline.json
 ```
 
-`sudo` widens what `lsof` can see, but may change which home directory (`~/Library/...`) is inspected. Check the paths listed in the coverage section.
+`sudo` widens what `lsof` can see, but may change which home directory (`~/Library/...`) is inspected. Check the paths listed in the coverage section. Compare against a baseline taken the same way: a location that only one of the two reports covers makes the result incomplete (exit 3).
 
 ### Offline replay
 
@@ -48,7 +48,7 @@ When several apply: 1, then 3, then 4. On a non-macOS host a live run cannot ret
 - Cron entries
 - Baseline drift in launch items, TCC grants and cron (not connections)
 
-HIGH needs two signals: a strong one (unusual path, bad signature, dangerous inline command, `DYLD_*` injection) plus persistence, a privacy grant, network activity, or a second strong signal. One signal alone is never HIGH, and neither is any combination without a strong one.
+HIGH needs two signals: a strong one (unusual path, bad signature, dangerous inline command, `DYLD_*` injection, or a shell that itself holds a TCP connection) plus persistence, a privacy grant, network activity, or a second strong signal. One signal alone is never HIGH, and neither is any combination without a strong one.
 
 ## Known gaps
 
@@ -81,7 +81,7 @@ The kernel is verified with [Anneal](https://github.com/google/anneal) `0.2.0-al
 
 **Proven:** the 6 kernel functions match independent models over their whole input domains and do not diverge, and 13 policy invariants hold for those models, including "no single signal is HIGH" and "incomplete coverage never exits 0". Specs: `rust/proof/Spec.lean`; proofs: `rust/proof/Proof.lean`; record: `rust/proof/receipt.v3.json`.
 
-**Not proven:** the Python code, the CLI, the probes or parsers, or that any compiled binary corresponds to the verified source. Anneal is Stage-0 experimental software; its compiler capture and MIR semantics are trusted assumptions.
+**Not proven:** the Python code, the CLI, the probes or parsers, or that any compiled binary corresponds to the verified source. Anneal is Stage-0 experimental software; its compiler capture and MIR semantics are trusted assumptions. `cargo anneal inspect` rates this receipt `crate_verified [QUALIFIED]`: it relies on three unstable Anneal features, which Anneal's default policy does not admit, and Anneal's correspondence certificate covers Profile v1 only, so it does not apply here.
 
 Reproduce (Linux x86_64, about 4 GB free disk and 2 GB free RAM, several minutes):
 

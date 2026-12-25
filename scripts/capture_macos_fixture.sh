@@ -230,6 +230,9 @@ for raw_dir in ["~/Library/LaunchAgents", "/Library/LaunchAgents", "/Library/Lau
                 raise ValueError("non-dict root")
             prog_key = data.get("Program") if isinstance(data.get("Program"), str) else ""
             raw_args = data.get("ProgramArguments")
+            # A small binary plist can reference one long string many times.
+            if isinstance(raw_args, list) and sum(len(a) for a in raw_args if isinstance(a, str)) > 1048576:
+                raise ValueError("plist strings expand past the size cap")
             args = [redact_text(a) for a in raw_args if isinstance(a, str)] if isinstance(raw_args, list) else []
             prog = redact_text(prog_key) or (args[0] if args else "")
             if prog_key and (not args or args[0] != redact_text(prog_key)):

@@ -1,12 +1,14 @@
 """Regression tests for the Dec 25 2026 supervisor review.
 
-Each test pins a false-clean or evidence-loss defect that was reproduced on the
-finishing-pass commit (1694ad2) before it was fixed.
+Each test pins a false-clean, evidence-loss or denial-of-service defect that was
+reproduced before it was fixed: on 1694ad2 for the first pass, on 079f1b8 for the second.
 """
 from __future__ import annotations
 
 import copy
 import json
+import plistlib
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -128,3 +130,69 @@ def test_capture_under_sudo_redacts_the_real_user_and_keeps_root(tmp_path):
     text = (out / "probes" / "lsof_tcp.txt").read_text("utf-8")
     assert "zzrealuser" not in text
     assert "sshd 78 root" in text
+
+
+# --- Second review pass -----------------------------------------------------
+
+
+@pytest.mark.parametrize("probe", ["launch_items", "tcc"])
+def test_baseline_of_a_different_location_is_not_a_clean_comparison(tmp_path, monkeypatch, capsys, probe):
+    """`sudo -H` changes the home directory: neither report saw what the other checked."""
+    def _at(target):
+        return _live_report(_full_coverage(**{probe: [{"target": target, "status": "ok"}]}))
+
+    code, report = _run_with_baseline(
+        tmp_path, monkeypatch, capsys, _at("/Users/x/Library/T"), _at("/var/root/Library/T")
+    )
+
+    assert code == scoring.EXIT_INCOMPLETE
+    assert report["diff"]["skipped_comparisons"] == [
+        f"{probe} [/Users/x/Library/T]",
+        f"{probe} [/var/root/Library/T]",
+    ]
+
+
+def _expanding_plist() -> bytes:
+    """About 5 KB on disk, 2 MB once the shared string reference is expanded."""
+    return plistlib.dumps(
+        {"Label": "com.bomb", "ProgramArguments": ["A" * 1000] * 2000}, fmt=plistlib.FMT_BINARY
+    )
+
+
+def test_plist_that_expands_past_the_size_cap_is_reported_not_expanded(tmp_path):
+    agents = tmp_path / "LaunchAgents"
+    agents.mkdir()
+    (agents / "com.bomb.plist").write_bytes(_expanding_plist())
+
+    items, coverage = core.collect_launch_items(home=tmp_path)
+
+    assert (items[0]["parse_error"], items[0]["args"]) == (True, [])
+    assert coverage[0]["status"] == "partial"
+    assert core.persistence_findings(items)[0].severity == "medium"
+
+
+def test_capture_does_not_expand_a_plist_past_the_size_cap(tmp_path):
+    agents = _seed_agent(tmp_path, "com.bomb", ["/bin/true"])
+    (agents / "a.plist").write_bytes(_expanding_plist())
+
+    probe = _run_capture_python(tmp_path) / "probes" / "launch_items.json"
+
+    assert probe.stat().st_size < 10_000
+    assert json.loads(probe.read_text("utf-8"))[0]["parse_error"] is True
+
+
+@pytest.mark.parametrize("returncode", [0, 1])
+def test_truncated_probe_output_is_partial_whatever_the_exit_code(monkeypatch, returncode):
+    monkeypatch.setattr(core, "MAX_PROBE_OUTPUT_BYTES", 10)
+    monkeypatch.setattr(
+        core.subprocess, "run", lambda cmd, **k: subprocess.CompletedProcess(cmd, returncode, "x" * 50, "")
+    )
+    result = core.run_status(["/usr/sbin/lsof"], allow_empty_rc1=True)
+    assert (result.status, result.stdout) == ("partial", "x" * 10)
+
+
+@pytest.mark.parametrize("probe", ["launch_items", "tcc"])
+def test_partially_read_location_makes_the_audit_incomplete(probe):
+    report = _live_report(_full_coverage(**{probe: [{"target": "/u/T", "status": "partial"}]}))
+    assert report["incomplete_count"] == 1
+    assert report["verdict"]["exit_code"] == scoring.EXIT_INCOMPLETE
