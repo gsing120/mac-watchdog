@@ -26,7 +26,7 @@ bash scripts/capture_macos_fixture.sh --out ~/mw-bundle             # capture (o
 PYTHONPATH=src python3 -m mac_watchdog.cli --replay ~/mw-bundle
 ```
 
-By default the capture script redacts user names, `MAILTO` and private IPv4 addresses; public remote addresses are kept. It does **not** redact secrets that appear in launch arguments or cron lines. Read the bundle before sharing it.
+By default the capture script redacts account names, `MAILTO` and private IPv4 addresses. It keeps `root`, `/Users/Shared` and public remote addresses, because they are evidence. It does **not** redact secrets that appear in launch arguments or cron lines. Read the bundle before sharing it.
 
 ### Exit codes
 
@@ -35,7 +35,7 @@ By default the capture script redacts user names, `MAILTO` and private IPv4 addr
 | 0 | No HIGH finding, full coverage, no drift |
 | 1 | At least one HIGH finding |
 | 2 | Usage or input error |
-| 3 | Incomplete coverage (a probe or file could not be read) |
+| 3 | Incomplete coverage (a probe or file could not be read, or part of the baseline could not be compared) |
 | 4 | Drift against the baseline |
 
 When several apply: 1, then 3, then 4. On a non-macOS host a live run cannot return 0.
@@ -54,6 +54,8 @@ HIGH needs two signals: a strong one (unusual path, bad signature, dangerous inl
 
 - **Executable code signatures are not checked in live mode**, and the capture script records none. The "bad signature" signal only appears if a replay bundle supplies `probes/signatures.json`. `codesign` support exists in `core.py` but is not wired in, pending validation on a real Mac (ad-hoc and script binaries risk false HIGHs).
 - Live mode checks TCC `csreq` blobs; captured bundles do not, so every captured TCC client counts as unverified.
+- Only the current user's crontab is read, not other users' crontabs, `/etc/crontab` or `periodic` scripts.
+- Without `sudo`, `lsof` may show only your own processes. The report lists this as a blind spot, but it does not change the exit code.
 - UDP sockets, Login Items (`sfltool dumpbtm`), configuration profiles and system extensions are not enumerated.
 - Inline-command detection is pattern matching. Obfuscation can get past it.
 - Baseline files are unsigned. Keep trusted ones offline or read-only.

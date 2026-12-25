@@ -96,7 +96,18 @@ from pathlib import Path
 out_dir = Path(sys.argv[1])
 redact = sys.argv[2] == "1"
 probes_dir = out_dir / "probes"
-user_name = os.environ.get("USER") or Path.home().name
+
+def account_names():
+    """Names to redact. Under sudo USER is root, so SUDO_USER and /Users are needed too."""
+    names = {os.environ.get(k, "") for k in ("USER", "LOGNAME", "SUDO_USER")} | {Path.home().name}
+    try:
+        names.update(e.name for e in os.scandir("/Users") if not e.name.startswith("."))
+    except OSError:
+        pass
+    # root and Shared identify nobody, and hiding them would hide evidence.
+    return sorted((n for n in names if n and n.lower() not in ("root", "shared")), key=len, reverse=True)
+
+user_names = account_names()
 
 DYLD_KEYS = {
     "DYLD_INSERT_LIBRARIES",
@@ -119,9 +130,11 @@ TCC_SERVICES = {
 def redact_text(text: str) -> str:
     if not redact or not text:
         return text
-    out = re.sub(r"/Users/[^/\s\"']+", "/Users/user-redacted", text)
-    if user_name:
-        out = re.sub(rf"\b{re.escape(user_name)}\b", "user-redacted", out)
+    out = text
+    for name in user_names:
+        out = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "user-redacted", out)
+    # /Users/Shared is world-writable, not a person: replay flags programs that run from it.
+    out = re.sub(r"(?i)(/Users/)(?!Shared(?![^/\s\"']))[^/\s\"']+", r"\1user-redacted", out)
     out = re.sub(r"(?im)^(MAILTO\s*=\s*).*$", r"\1redacted@example.invalid", out)
     out = re.sub(r"\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "10.0.0.2", out)
     out = re.sub(r"\b192\.168\.\d{1,3}\.\d{1,3}\b", "192.0.2.2", out)
@@ -148,7 +161,9 @@ def run_cmd(cmd, allow_empty_rc1=False, empty_markers=()):
     if p.returncode == 0:
         return p.stdout, {"tool": os.path.basename(cmd[0]), "status": "ok", "returncode": 0, "reason": ""}
     if allow_empty_rc1 and p.returncode == 1 and not p.stderr.strip():
-        return "", {"tool": os.path.basename(cmd[0]), "status": "ok", "returncode": 1, "reason": "checked, empty"}
+        # lsof can exit 1 and still print rows, so keep them.
+        reason = "exit 1 with output" if p.stdout.strip() else "checked, empty"
+        return p.stdout, {"tool": os.path.basename(cmd[0]), "status": "ok", "returncode": 1, "reason": reason}
     if any(m in p.stderr.lower() for m in empty_markers):
         return "", {"tool": os.path.basename(cmd[0]), "status": "ok", "returncode": p.returncode, "reason": "checked, empty"}
     return p.stdout, {"tool": os.path.basename(cmd[0]), "status": "error", "returncode": p.returncode, "reason": redact_text(p.stderr.strip())[:160]}
@@ -272,9 +287,14 @@ for raw_db in ["~/Library/Application Support/com.apple.TCC/TCC.db", "/Library/A
         cols = {r[1] for r in con.execute("PRAGMA table_info(access)").fetchall() if len(r) > 1}
         where = "auth_value = 2" if "auth_value" in cols else "allowed = 1"
         ct_col = "client_type" if "client_type" in cols else "0"
-        for svc, client, ct in con.execute(f"SELECT service, client, {ct_col} FROM access WHERE {where}"):
+        target_col = "indirect_object_identifier" if "indirect_object_identifier" in cols else "''"
+        for svc, client, ct, target in con.execute(
+            f"SELECT service, client, {ct_col}, {target_col} FROM access WHERE {where}"
+        ):
             if svc in TCC_SERVICES:
+                extra = {"indirect_object_identifier": redact_text(str(target))} if target and target != "UNUSED" else {}
                 tcc_grants.append({
+                    **extra,
                     "service": TCC_SERVICES[svc],
                     "raw_service": svc,
                     "client": redact_text(str(client)),

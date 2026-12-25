@@ -5,7 +5,8 @@ Exit codes (disjoint from argparse usage error code 2):
 - 0: Clean, complete audit with zero high findings and zero baseline drift.
 - 1: At least one HIGH finding detected.
 - 2: CLI usage error, missing/invalid `--baseline` file, or invalid `--replay` bundle.
-- 3: Incomplete coverage (one or more probes failed/unreadable/unsupported).
+- 3: Incomplete coverage (one or more probes failed/unreadable/unsupported, or part of
+     the `--baseline` could not be compared).
 - 4: Baseline drift detected on an otherwise clean, complete audit.
 """
 from __future__ import annotations
@@ -85,6 +86,13 @@ def main(argv: list[str] | None = None) -> int:
         diff = diff_baseline(baseline_obj, report)
         report["diff"] = diff
         drift_count = int(diff.get("drift_count", 0))
+        # "No drift" is only known for what was compared. A location that either
+        # report could not read is a coverage gap, even if this run read it fine.
+        skipped = diff.get("skipped_comparisons", [])
+        report["incomplete_gaps"] = list(report.get("incomplete_gaps", [])) + [
+            f"baseline comparison not possible: {name}" for name in skipped
+        ]
+        report["incomplete_count"] = len(report["incomplete_gaps"])
 
     high_count = sum(1 for f in report.get("findings", []) if f.get("severity") == "high")
     incomplete_count = int(report.get("incomplete_count", 0))

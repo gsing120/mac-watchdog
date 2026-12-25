@@ -918,21 +918,13 @@ def collect_launch_items(
             continue
         seen_dirs.add(key)
 
-        try:
-            exists = d.exists()
-        except PermissionError:
-            coverage.append({"target": str(d), "status": "denied", "reason": "permission denied"})
-            continue
-        except OSError as exc:
-            coverage.append({"target": str(d), "status": "error", "reason": str(exc)})
-            continue
-
-        if not exists:
-            coverage.append({"target": str(d), "status": "skipped", "reason": "directory absent"})
-            continue
-
+        # List directly: from Python 3.14 `Path.exists()` returns False on any OSError,
+        # which would report an unreadable directory as absent.
         try:
             entries = _list_plists(d)
+        except FileNotFoundError:
+            coverage.append({"target": str(d), "status": "skipped", "reason": "directory absent"})
+            continue
         except PermissionError:
             coverage.append({"target": str(d), "status": "denied", "reason": "directory unreadable"})
             continue
@@ -2153,12 +2145,14 @@ def diff_baseline(old: dict[str, Any], new: dict[str, Any]) -> dict[str, Any]:
     if usable:
         skipped_comparisons += [f"tcc [{t}]" for t in sorted(blind | no_remove)]
 
-        def _keys(grants: list[dict[str, Any]], excluded: set[str]) -> set[tuple[str, str]]:
-            return {
-                (str(x.get("service", "")), str(x.get("client", "")))
-                for x in grants
-                if str(x.get("db", "")) not in excluded
-            }
+        def _key(grant: dict[str, Any]) -> tuple[str, ...]:
+            # Automation grants are per target app, so a new target is a new grant.
+            target = str(grant.get("indirect_object_identifier") or "")
+            base = (str(grant.get("service", "")), str(grant.get("client", "")))
+            return (*base, target) if target else base
+
+        def _keys(grants: list[dict[str, Any]], excluded: set[str]) -> set[tuple[str, ...]]:
+            return {_key(x) for x in grants if str(x.get("db", "")) not in excluded}
 
         new_tcc = [list(x) for x in sorted(_keys(new_grants, no_add) - _keys(old_grants, set()))]
         removed_tcc = [list(x) for x in sorted(_keys(old_grants, no_remove) - _keys(new_grants, set()))]
