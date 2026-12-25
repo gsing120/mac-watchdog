@@ -83,7 +83,7 @@ The kernel is verified with [Anneal](https://github.com/google/anneal) `0.2.0-al
 
 **Not proven:** the Python code, the CLI, the probes or parsers, or that any compiled binary corresponds to the verified source. Anneal is Stage-0 experimental software; its compiler capture and MIR semantics are trusted assumptions. `cargo anneal inspect` rates this receipt `crate_verified [QUALIFIED]`: it relies on three unstable Anneal features, which Anneal's default policy does not admit, and Anneal's correspondence certificate covers Profile v1 only, so it does not apply here.
 
-Reproduce (Linux x86_64, about 4 GB free disk and 2 GB free RAM, several minutes):
+Reproduce (Linux x86_64, about 4 GB free disk and 2 GB free RAM; 6 minutes on a quiet machine, 24 on a busy one):
 
 ```bash
 cargo install cargo-anneal@0.2.0-alpha.18
